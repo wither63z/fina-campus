@@ -34,3 +34,25 @@ body {
 #root {
   min-height: 100vh;
 }
+
+/* ── Dark mode overrides ─────────────────────────────────────── */
+.dark {
+  color-scheme: dark;
+  --color-bg: #0B1220;
+  --color-surface: #131C2E;
+  --color-navy: #E6ECF6;
+  --color-navy-deep: #0D172A;
+  --color-teal: #2DD4BF;
+  --color-teal-light: #0F3D38;
+  --color-amber: #FBBF24;
+  --color-amber-light: #3D2E0A;
+  --color-coral: #F87171;
+  --color-coral-light: #3D1212;
+  --color-purple: #A78BFA;
+  --color-purple-light: #1E1545;
+  --color-green: #4ADE80;
+  --color-green-light: #0A2E18;
+  --color-muted: #7C8AA5;
+  --color-border: #1E293B;
+  --color-border-light: #1A2336;
+}
