@@ -1,0 +1,36 @@
+@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+@theme {
+  --color-bg: #F7F5F0;
+  --color-surface: #FFFFFF;
+  --color-navy: #1B2A4A;
+  --color-navy-deep: #1B2A4A;
+  --color-teal: #0D9488;
+  --color-teal-light: #CCFBF1;
+  --color-amber: #D97706;
+  --color-amber-light: #FEF3C7;
+  --color-coral: #DC4A3F;
+  --color-coral-light: #FEE2E2;
+  --color-purple: #7C3AED;
+  --color-purple-light: #EDE9FE;
+  --color-green: #22C55E;
+  --color-green-light: #DCFCE7;
+  --color-muted: #94A3B8;
+  --color-border: #E5E7EB;
+  --color-border-light: #F1F5F9;
+  --font-sans: 'DM Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--color-bg);
+  color: var(--color-navy);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+  min-height: 100vh;
+}
