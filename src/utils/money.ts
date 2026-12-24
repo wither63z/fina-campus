@@ -32,13 +32,16 @@ export function splitInCents(total: number, count: number): number[] {
 }
 
 /**
- * Reads a typed amount ("12.5", "12,50", " 3 ") and rounds it to cents.
+ * Reads a typed amount and rounds it to cents. Accepts what a number input can give
+ * ("12.5", ".5", "1e2") and a decimal comma ("12,50").
  * Returns null when it is not a number or is below one cent.
  */
 export function parseAmount(text: string): number | null {
   const clean = text.trim().replace(',', '.')
-  if (!/^\d+(\.\d+)?$/.test(clean)) return null
-  const cents = toCents(Number(clean))
+  if (!/^(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(clean)) return null
+  const value = Number(clean)
+  if (!Number.isFinite(value)) return null
+  const cents = toCents(value)
   return cents >= 1 ? fromCents(cents) : null
 }
 

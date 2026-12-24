@@ -52,7 +52,11 @@ test('parseAmount acepta coma o punto y rechaza lo inválido', () => {
   assert.equal(parseAmount('12,50'), 12.5)
   assert.equal(parseAmount(' 3 '), 3)
   assert.equal(parseAmount('10.555'), 10.56)
-  for (const malo of ['', 'abc', '-5', '0', '0.001', '1e3', '1.2.3', '12,5,0']) {
+  // Lo que puede entregar un <input type="number">:
+  assert.equal(parseAmount('.5'), 0.5)
+  assert.equal(parseAmount('1e2'), 100)
+  assert.equal(parseAmount('5.'), 5)
+  for (const malo of ['', 'abc', '-5', '0', '0.001', '1e999', '.', 'e5', '1.2.3', '12,5,0']) {
     assert.equal(parseAmount(malo), null, `«${malo}» debe rechazarse`)
   }
 })

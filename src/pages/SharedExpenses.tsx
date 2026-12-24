@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Check } from 'lucide-react'
 import { useApp } from '../context/AppContext'
 import { formatCurrency, formatDate } from '../utils/format'
+import { addMoney } from '../utils/money'
 
 export function SharedExpenses() {
   const { sharedExpenses, settleParticipant } = useApp()
@@ -124,10 +125,15 @@ export function SharedExpenses() {
                 <div className="mt-4 p-3 bg-amber-light rounded-xl text-sm">
                   <span className="text-amber font-semibold">Saldo pendiente: </span>
                   <span className="font-mono font-semibold text-amber">
-                    {formatCurrency(others.filter(p => !p.paid).reduce((s, p) => s + p.share, 0))}
+                    {formatCurrency(others.filter(p => !p.paid).reduce((s, p) => addMoney(s, p.share), 0))}
                   </span>
-                  {pendingShares.length === 1 && (
-                    <span className="text-amber"> · Cada uno debe {formatCurrency(pendingShares[0])}</span>
+                  {pendingShares.length > 0 && (
+                    <span className="text-amber">
+                      {' · Cada uno debe '}
+                      {pendingShares.length === 1
+                        ? formatCurrency(pendingShares[0])
+                        : `${formatCurrency(Math.min(...pendingShares))} o ${formatCurrency(Math.max(...pendingShares))}`}
+                    </span>
                   )}
                 </div>
               )}
