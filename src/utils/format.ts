@@ -1,5 +1,5 @@
 import type { Expense, ExpenseCategory, Budget } from '../types'
-import { addMoney, daysAgo, parseDateKey, splitInCents } from './money'
+import { addMoney, daysAgo, parseDateKey } from './money'
 
 export type BudgetStatus = 'safe' | 'warning' | 'danger'
 
@@ -72,15 +72,6 @@ export function getGreeting(): string {
   if (hour < 12) return 'Buenos días'
   if (hour < 18) return 'Buenas tardes'
   return 'Buenas noches'
-}
-
-/**
- * Per-person amount when a shared total is split evenly (the smallest share).
- * Some people may owe one more cent so the shares add up exactly; see splitInCents.
- */
-export function calculateSplit(total: number, participants: number): number {
-  const shares = splitInCents(total, participants)
-  return shares.length > 0 ? Math.min(...shares) : 0
 }
 
 /** Signed currency string, e.g. "-18,50 US$" for an expense. */

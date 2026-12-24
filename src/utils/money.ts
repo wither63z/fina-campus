@@ -6,10 +6,12 @@ import type { SharedExpense } from '../types'
 
 /**
  * Converts an amount to whole cents (0.1 + 0.2 → 30, never 30.000000000000004).
- * toPrecision(15) removes binary noise first, so 1.005 → 101 and not 100.
+ * toPrecision(15) removes binary noise first, so 1.005 → 101 and not 100, and halves
+ * round away from zero on both signs (-1.005 → -101). Exact up to about 10^12.
  */
 export function toCents(amount: number): number {
-  return Math.round(Number((amount * 100).toPrecision(15)))
+  const cents = Number((amount * 100).toPrecision(15))
+  return Math.sign(cents) * Math.round(Math.abs(cents))
 }
 
 /** Converts whole cents back to an amount with at most two decimals. */

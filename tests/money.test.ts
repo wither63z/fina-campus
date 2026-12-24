@@ -79,7 +79,10 @@ test('redondeo de medios centavos: 1,005 → 1,01 (antes 1,00)', () => {
   assert.equal(toCents(1.005), 101)
   assert.equal(Math.round(1.005 * 100), 100)
   assert.equal(parseAmount('1.005'), 1.01)
-  assert.equal(toCents(-2.675), -267)
+  assert.equal(toCents(-1.005), -101)
+  assert.equal(toCents(-2.675), -268)
+  assert.equal(toCents(2.675), 268)
+  assert.equal(addMoney(100, -19.99), 80.01)
 })
 
 test('sumas exactas de muchos montos', () => {

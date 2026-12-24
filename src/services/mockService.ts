@@ -90,6 +90,7 @@ export const mockService: ApiService = {
   async addSharedExpense(data: NewSharedExpense) {
     const count = data.participants.length
     const shares = splitInCents(data.totalAmount, count)
+    if (shares.length === 0 || shares.some(s => s <= 0)) throw new Error('Total menor a un centavo por persona')
     const newShared: SharedExpense = {
       id: `s${Date.now()}`,
       title: data.title,

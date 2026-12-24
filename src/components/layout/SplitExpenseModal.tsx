@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import { useApp } from '../../context/AppContext'
-import { localDateKey, parseAmount, splitInCents } from '../../utils/money'
+import { localDateKey, parseAmount, splitInCents, toCents } from '../../utils/money'
+import { formatCurrency } from '../../utils/format'
 
 interface SplitExpenseModalProps {
   open: boolean
@@ -100,6 +101,10 @@ export function SplitExpenseModal({ open, onClose }: SplitExpenseModalProps) {
     const friends = KNOWN_FRIENDS.filter(f => Object.values(selected).includes(f.name))
     if (friends.length === 0) {
       setError('Selecciona al menos a una persona para dividir el gasto.')
+      return
+    }
+    if (toCents(parsedTotal) < participants.length) {
+      setError(`El total debe ser de al menos ${formatCurrency(participants.length / 100)} para que nadie pague 0.`)
       return
     }
     setError(null)
