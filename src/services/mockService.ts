@@ -3,6 +3,7 @@ import type { NewSharedExpense, Notification, SharedExpense } from '../types'
 import { CATEGORY_LABELS } from '../types'
 import { mockExpenses, mockBudgets, mockSharedExpenses, mockNotifications } from '../data'
 import { getPreferences } from '../utils/preferences'
+import { addMoney, localDateKey, splitInCents } from '../utils/money'
 
 /**
  * In-memory implementation of `ApiService`. It mirrors the shape of the
@@ -21,7 +22,7 @@ let shared = [...mockSharedExpenses]
 let notifications = [...mockNotifications]
 
 function today(): string {
-  return new Date().toISOString().split('T')[0]
+  return localDateKey()
 }
 
 function plainMoney(amount: number): string {
@@ -35,10 +36,6 @@ function makeNotification(partial: Omit<Notification, 'id' | 'read' | 'date'>): 
 function pushNotification(partial: Omit<Notification, 'id' | 'read' | 'date'>) {
   if (!getPreferences().notificationsEnabled) return
   notifications = [makeNotification(partial), ...notifications]
-}
-
-function splitEvenly(total: number, count: number): number {
-  return Math.round((total / count) * 100) / 100
 }
 
 export const mockService: ApiService = {
@@ -61,7 +58,7 @@ export const mockService: ApiService = {
       const budget = budgets.find(b => b.category === expense.category)
       if (budget) {
         const previous = budget.spent / budget.limit
-        budget.spent += expense.amount
+        budget.spent = addMoney(budget.spent, expense.amount)
         const pct = budget.spent / budget.limit
         if (pct >= 1) {
           pushNotification({
@@ -92,7 +89,7 @@ export const mockService: ApiService = {
 
   async addSharedExpense(data: NewSharedExpense) {
     const count = data.participants.length
-    const share = splitEvenly(data.totalAmount, count)
+    const shares = splitInCents(data.totalAmount, count)
     const newShared: SharedExpense = {
       id: `s${Date.now()}`,
       title: data.title,
@@ -101,10 +98,10 @@ export const mockService: ApiService = {
       paidByName: data.paidByName,
       date: data.date,
       icon: data.icon,
-      participants: data.participants.map(p => ({
+      participants: data.participants.map((p, i) => ({
         userId: p.userId,
         name: p.name,
-        share,
+        share: shares[i] ?? 0,
         paid: p.userId === data.paidBy,
       })),
     }

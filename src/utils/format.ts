@@ -1,4 +1,5 @@
 import type { Expense, ExpenseCategory, Budget } from '../types'
+import { daysAgo, parseDateKey, splitInCents } from './money'
 
 export type BudgetStatus = 'safe' | 'warning' | 'danger'
 
@@ -53,13 +54,11 @@ export function formatCurrency(amount: number): string {
 }
 
 export function formatShortDate(dateStr: string): string {
-  return new Date(dateStr).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })
+  return parseDateKey(dateStr).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })
 }
 
 export function formatDate(dateStr: string): string {
-  const date = new Date(dateStr)
-  const now = new Date()
-  const diff = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24))
+  const diff = daysAgo(dateStr)
 
   if (diff === 0) return 'Hoy'
   if (diff === 1) return 'Ayer'
@@ -75,9 +74,13 @@ export function getGreeting(): string {
   return 'Buenas noches'
 }
 
-/** Per-person amount owed when a shared total is split evenly. */
+/**
+ * Per-person amount when a shared total is split evenly (the smallest share).
+ * Some people may owe one more cent so the shares add up exactly; see splitInCents.
+ */
 export function calculateSplit(total: number, participants: number): number {
-  return Math.round((total / participants) * 100) / 100
+  const shares = splitInCents(total, participants)
+  return shares.length > 0 ? Math.min(...shares) : 0
 }
 
 /** Signed currency string, e.g. "-18,50 US$" for an expense. */

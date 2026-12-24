@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Check } from 'lucide-react'
 import { useApp } from '../context/AppContext'
-import { calculateSplit, formatCurrency, formatDate } from '../utils/format'
+import { formatCurrency, formatDate } from '../utils/format'
 
 export function SharedExpenses() {
   const { sharedExpenses, settleParticipant } = useApp()
@@ -35,7 +35,8 @@ export function SharedExpenses() {
           const others = expense.participants.filter(p => p.userId !== expense.paidBy)
           const pendingCount = others.filter(p => !p.paid).length
           const isSettled = pendingCount === 0
-          const share = calculateSplit(expense.totalAmount, expense.participants.length)
+          // Shares come from the expense itself: with leftover cents some people owe 0,01 more.
+          const pendingShares = [...new Set(others.filter(p => !p.paid).map(p => p.share))]
 
           return (
             <div key={expense.id} className="bg-surface border border-border rounded-2xl p-5">
@@ -125,7 +126,9 @@ export function SharedExpenses() {
                   <span className="font-mono font-semibold text-amber">
                     {formatCurrency(others.filter(p => !p.paid).reduce((s, p) => s + p.share, 0))}
                   </span>
-                  <span className="text-amber"> · Cada uno debe {formatCurrency(share)}</span>
+                  {pendingShares.length === 1 && (
+                    <span className="text-amber"> · Cada uno debe {formatCurrency(pendingShares[0])}</span>
+                  )}
                 </div>
               )}
             </div>

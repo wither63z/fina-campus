@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import { useApp } from '../../context/AppContext'
+import { localDateKey, parseAmount, splitInCents } from '../../utils/money'
 
 interface SplitExpenseModalProps {
   open: boolean
@@ -35,10 +36,10 @@ export function SplitExpenseModal({ open, onClose }: SplitExpenseModalProps) {
     ]
   }, [selected, user])
 
-  const parsedTotal = parseFloat(total)
-  const share = Number.isFinite(parsedTotal) && parsedTotal > 0 && participants.length > 1
-    ? Math.round((parsedTotal / participants.length) * 100) / 100
-    : null
+  const parsedTotal = parseAmount(total)
+  const shares = parsedTotal !== null && participants.length > 1 ? splitInCents(parsedTotal, participants.length) : []
+  const minShare = shares.length > 0 ? Math.min(...shares) : null
+  const maxShare = shares.length > 0 ? Math.max(...shares) : null
 
   function reset() {
     setTitle('')
@@ -92,7 +93,7 @@ export function SplitExpenseModal({ open, onClose }: SplitExpenseModalProps) {
       setError('Describe el gasto compartido.')
       return
     }
-    if (!Number.isFinite(parsedTotal) || parsedTotal <= 0) {
+    if (parsedTotal === null) {
       setError('Ingresa un monto total mayor a cero.')
       return
     }
@@ -111,7 +112,7 @@ export function SplitExpenseModal({ open, onClose }: SplitExpenseModalProps) {
         paidBy: payer.userId,
         paidByName: payer.name,
         participants,
-        date: new Date().toISOString().split('T')[0],
+        date: localDateKey(),
         icon,
       })
       setSuccess(true)
@@ -154,7 +155,11 @@ export function SplitExpenseModal({ open, onClose }: SplitExpenseModalProps) {
               <div className="bg-navy-deep rounded-xl p-4 text-white text-center">
                 <div className="text-xs text-white/50 mb-1">{participants.length > 1 ? `${participants.length} personas` : 'Añade personas para dividir'}</div>
                 <div className="font-mono text-xl font-semibold">
-                  {share ? `Cada uno paga ${share.toFixed(2)}` : '—'}
+                  {minShare !== null && maxShare !== null
+                    ? minShare === maxShare
+                      ? `Cada uno paga ${minShare.toFixed(2)}`
+                      : `Cada uno paga ${minShare.toFixed(2)} o ${maxShare.toFixed(2)}`
+                    : '—'}
                 </div>
               </div>
 

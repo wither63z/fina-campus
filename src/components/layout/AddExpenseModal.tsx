@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useCallback } from 'react'
 import { X } from 'lucide-react'
 import { CATEGORY_LABELS, CATEGORY_ICONS, type ExpenseCategory } from '../../types'
 import { useApp } from '../../context/AppContext'
+import { localDateKey, parseAmount } from '../../utils/money'
 
 interface AddExpenseModalProps {
   open: boolean
@@ -65,12 +66,12 @@ export function AddExpenseModal({ open, onClose, initialType }: AddExpenseModalP
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    const parsed = parseFloat(amount)
+    const parsed = parseAmount(amount)
     if (!description.trim()) {
       setError('Describe el movimiento para poder identificarlo.')
       return
     }
-    if (!Number.isFinite(parsed) || parsed <= 0) {
+    if (parsed === null) {
       setError('Ingresa un monto mayor a cero.')
       return
     }
@@ -82,7 +83,7 @@ export function AddExpenseModal({ open, onClose, initialType }: AddExpenseModalP
         description: description.trim(),
         category,
         type,
-        date: new Date().toISOString().split('T')[0],
+        date: localDateKey(),
         icon: CATEGORY_ICONS[category],
       })
 
