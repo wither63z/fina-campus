@@ -1,5 +1,5 @@
 import type { Expense, ExpenseCategory, Budget } from '../types'
-import { daysAgo, parseDateKey, splitInCents } from './money'
+import { addMoney, daysAgo, parseDateKey, splitInCents } from './money'
 
 export type BudgetStatus = 'safe' | 'warning' | 'danger'
 
@@ -96,8 +96,8 @@ export function getAmountTextColor(type: Expense['type']): string {
 export function getTotals(expenses: Expense[]) {
   return expenses.reduce(
     (acc, e) => {
-      if (e.type === 'income') acc.income += e.amount
-      else acc.expense += e.amount
+      if (e.type === 'income') acc.income = addMoney(acc.income, e.amount)
+      else acc.expense = addMoney(acc.expense, e.amount)
       return acc
     },
     { income: 0, expense: 0 },
@@ -109,7 +109,7 @@ export function sumByCategory(expenses: Expense[]): Record<ExpenseCategory, numb
   return expenses
     .filter(e => e.type === 'expense')
     .reduce((acc, e) => {
-      acc[e.category] = (acc[e.category] || 0) + e.amount
+      acc[e.category] = addMoney(acc[e.category] || 0, e.amount)
       return acc
     }, {} as Record<ExpenseCategory, number>)
 }

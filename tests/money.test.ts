@@ -2,7 +2,8 @@
 // Ejecutar con: npm test   (o TZ=America/Guayaquil npm test para las fechas)
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { addMoney, daysAgo, localDateKey, parseAmount, parseDateKey, splitInCents, toCents } from '../src/utils/money.ts'
+import { addMoney, daysAgo, localDateKey, owedToUser, parseAmount, parseDateKey, splitInCents, sumMoney, toCents } from '../src/utils/money.ts'
+import { mockSharedExpenses } from '../src/data/mockShared.ts'
 
 const sumCents = (shares: number[]) => shares.reduce((s, x) => s + toCents(x), 0)
 
@@ -72,4 +73,39 @@ test('fechas locales: a las 20:00 del 24 dic en Ecuador sigue siendo 24 dic', ()
     assert.equal(noche.toISOString().split('T')[0], '2026-12-25')
     assert.equal(new Date('2026-12-24').getDate(), 23)
   }
+})
+
+test('redondeo de medios centavos: 1,005 → 1,01 (antes 1,00)', () => {
+  assert.equal(toCents(1.005), 101)
+  assert.equal(Math.round(1.005 * 100), 100)
+  assert.equal(parseAmount('1.005'), 1.01)
+  assert.equal(toCents(-2.675), -267)
+})
+
+test('sumas exactas de muchos montos', () => {
+  assert.equal(sumMoney([0.1, 0.2, 0.3]), 0.6)
+  assert.equal(sumMoney(Array(10).fill(19.99)), 199.9)
+  assert.equal(sumMoney([]), 0)
+})
+
+test('«Te deben» solo cuenta lo que otros deben de gastos que pagó el usuario', () => {
+  const pago = (id: string, paidBy: string, participants: Array<[string, number, boolean]>) => ({
+    id, title: id, totalAmount: 0, paidBy, paidByName: paidBy, date: '2026-12-01', icon: '',
+    participants: participants.map(([userId, share, paid]) => ({ userId, name: userId, share, paid })),
+  })
+  const compartidos = [
+    pago('cena', 'u1', [['u1', 3.34, true], ['u2', 3.33, false], ['u3', 3.33, true]]),
+    pago('cine', 'u2', [['u1', 5, false], ['u2', 5, true], ['u3', 5, false]]),
+  ]
+  assert.equal(owedToUser(compartidos, 'u1'), 3.33)
+  // La fórmula anterior sumaba también lo que u3 le debe a u2 en el cine.
+  const anterior = compartidos.flatMap(s => s.participants).filter(p => !p.paid && p.userId !== 'u1').reduce((a, p) => a + p.share, 0)
+  assert.equal(anterior, 8.33)
+})
+
+test('«Te deben» con los datos de ejemplo de la app', () => {
+  const u1 = owedToUser(mockSharedExpenses, 'u1')
+  const esperado = sumMoney(mockSharedExpenses.filter(s => s.paidBy === 'u1')
+    .flatMap(s => s.participants).filter(p => !p.paid && p.userId !== 'u1').map(p => p.share))
+  assert.equal(u1, esperado)
 })

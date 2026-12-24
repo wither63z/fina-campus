@@ -1,11 +1,15 @@
 /**
  * Money and calendar helpers that work in whole cents and local dates.
- * No imports on purpose: pure functions, easy to test in isolation.
+ * Only type imports on purpose: pure functions, easy to test in isolation.
  */
+import type { SharedExpense } from '../types'
 
-/** Converts an amount to whole cents (0.1 + 0.2 → 30, never 30.000000000000004). */
+/**
+ * Converts an amount to whole cents (0.1 + 0.2 → 30, never 30.000000000000004).
+ * toPrecision(15) removes binary noise first, so 1.005 → 101 and not 100.
+ */
 export function toCents(amount: number): number {
-  return Math.round(amount * 100)
+  return Math.round(Number((amount * 100).toPrecision(15)))
 }
 
 /** Converts whole cents back to an amount with at most two decimals. */
@@ -16,6 +20,25 @@ export function fromCents(cents: number): number {
 /** Adds amounts in cents so repeated sums never drift (e.g. budget spent). */
 export function addMoney(a: number, b: number): number {
   return fromCents(toCents(a) + toCents(b))
+}
+
+/** Sums a list of amounts exactly, in cents. */
+export function sumMoney(amounts: readonly number[]): number {
+  return fromCents(amounts.reduce((cents, amount) => cents + toCents(amount), 0))
+}
+
+/**
+ * What other people still owe the user: unpaid shares of the shared expenses
+ * the user paid. Shares of expenses someone else paid are not owed to the user.
+ */
+export function owedToUser(shared: readonly SharedExpense[], userId: string): number {
+  return sumMoney(
+    shared
+      .filter(s => s.paidBy === userId)
+      .flatMap(s => s.participants)
+      .filter(p => !p.paid && p.userId !== userId)
+      .map(p => p.share),
+  )
 }
 
 /**
