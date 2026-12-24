@@ -1,12 +1,13 @@
 import { TrendingUp } from 'lucide-react'
 import { useApp } from '../../context/AppContext'
 import { formatCurrency, getTotals } from '../../utils/format'
+import { addMoney } from '../../utils/money'
 
 export function HeroBalance() {
   const { expenses } = useApp()
 
   const { income, expense: spent } = getTotals(expenses)
-  const balance = income - spent
+  const balance = addMoney(income, -spent)
 
   return (
     <div className="bg-navy-deep rounded-2xl p-8 text-white flex items-center justify-between mb-6 max-lg:flex-col max-lg:items-start max-lg:gap-5 max-lg:p-6">

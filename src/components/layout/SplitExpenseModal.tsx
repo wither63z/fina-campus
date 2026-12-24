@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import { useApp } from '../../context/AppContext'
+import { localDateKey, parseAmount, splitInCents, toCents } from '../../utils/money'
+import { formatCurrency } from '../../utils/format'
 
 interface SplitExpenseModalProps {
   open: boolean
@@ -35,10 +37,10 @@ export function SplitExpenseModal({ open, onClose }: SplitExpenseModalProps) {
     ]
   }, [selected, user])
 
-  const parsedTotal = parseFloat(total)
-  const share = Number.isFinite(parsedTotal) && parsedTotal > 0 && participants.length > 1
-    ? Math.round((parsedTotal / participants.length) * 100) / 100
-    : null
+  const parsedTotal = parseAmount(total)
+  const shares = parsedTotal !== null && participants.length > 1 ? splitInCents(parsedTotal, participants.length) : []
+  const minShare = shares.length > 0 ? Math.min(...shares) : null
+  const maxShare = shares.length > 0 ? Math.max(...shares) : null
 
   function reset() {
     setTitle('')
@@ -92,13 +94,17 @@ export function SplitExpenseModal({ open, onClose }: SplitExpenseModalProps) {
       setError('Describe el gasto compartido.')
       return
     }
-    if (!Number.isFinite(parsedTotal) || parsedTotal <= 0) {
+    if (parsedTotal === null) {
       setError('Ingresa un monto total mayor a cero.')
       return
     }
     const friends = KNOWN_FRIENDS.filter(f => Object.values(selected).includes(f.name))
     if (friends.length === 0) {
       setError('Selecciona al menos a una persona para dividir el gasto.')
+      return
+    }
+    if (toCents(parsedTotal) < participants.length) {
+      setError(`El total debe ser de al menos ${formatCurrency(participants.length / 100)} para que nadie pague 0.`)
       return
     }
     setError(null)
@@ -111,7 +117,7 @@ export function SplitExpenseModal({ open, onClose }: SplitExpenseModalProps) {
         paidBy: payer.userId,
         paidByName: payer.name,
         participants,
-        date: new Date().toISOString().split('T')[0],
+        date: localDateKey(),
         icon,
       })
       setSuccess(true)
@@ -154,7 +160,11 @@ export function SplitExpenseModal({ open, onClose }: SplitExpenseModalProps) {
               <div className="bg-navy-deep rounded-xl p-4 text-white text-center">
                 <div className="text-xs text-white/50 mb-1">{participants.length > 1 ? `${participants.length} personas` : 'Añade personas para dividir'}</div>
                 <div className="font-mono text-xl font-semibold">
-                  {share ? `Cada uno paga ${share.toFixed(2)}` : '—'}
+                  {minShare !== null && maxShare !== null
+                    ? minShare === maxShare
+                      ? `Cada uno paga ${minShare.toFixed(2)}`
+                      : `Cada uno paga ${minShare.toFixed(2)} o ${maxShare.toFixed(2)}`
+                    : '—'}
                 </div>
               </div>
 

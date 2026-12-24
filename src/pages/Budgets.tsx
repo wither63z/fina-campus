@@ -1,11 +1,12 @@
 import { useApp } from '../context/AppContext'
 import { CATEGORY_LABELS, CATEGORY_ICONS } from '../types'
 import { formatCurrency, getBudgetUsage, getBudgetStatusLabel, getBudgetStatusTextColor } from '../utils/format'
+import { sumMoney } from '../utils/money'
 
 export function Budgets() {
   const { budgets } = useApp()
-  const totalSpent = budgets.reduce((s, b) => s + b.spent, 0)
-  const totalLimit = budgets.reduce((s, b) => s + b.limit, 0)
+  const totalSpent = sumMoney(budgets.map(b => b.spent))
+  const totalLimit = sumMoney(budgets.map(b => b.limit))
   const totalPct = totalLimit > 0 ? Math.round((totalSpent / totalLimit) * 100) : 0
 
   return (

@@ -1,15 +1,13 @@
 import { useApp } from '../../context/AppContext'
 import { formatCurrency, getTotals } from '../../utils/format'
+import { owedToUser } from '../../utils/money'
 
 export function QuickStats() {
   const { expenses, budgets, sharedExpenses, user } = useApp()
 
   const { income: totalIncome, expense: totalSpent } = getTotals(expenses)
   const budgetsOk = budgets.filter(b => b.limit > 0 && (b.spent / b.limit) < 0.8).length
-  const owed = sharedExpenses
-    .flatMap(s => s.participants)
-    .filter(p => !p.paid && p.userId !== user.id)
-    .reduce((s, p) => s + p.share, 0)
+  const owed = owedToUser(sharedExpenses, user.id)
 
   const stats = [
     { icon: '💸', label: 'Gastos del mes', value: formatCurrency(totalSpent), bg: 'bg-coral-light' },

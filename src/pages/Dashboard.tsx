@@ -5,10 +5,11 @@ import { ActivityList } from '../components/dashboard/ActivityList'
 import { BudgetPreview } from '../components/dashboard/BudgetPreview'
 import { Link } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
-import { calculateSplit, formatCurrency } from '../utils/format'
+import { formatCurrency } from '../utils/format'
+import { addMoney } from '../utils/money'
 
 export function Dashboard() {
-  const { sharedExpenses } = useApp()
+  const { sharedExpenses, user } = useApp()
   const pending = sharedExpenses.filter(s => s.participants.some(p => !p.paid))
 
   return (
@@ -33,7 +34,9 @@ export function Dashboard() {
             {pending.slice(0, 3).map(expense => {
               const pendingAmount = expense.participants
                 .filter(p => !p.paid && p.userId !== expense.paidBy)
-                .reduce((sum, p) => sum + p.share, 0)
+                .reduce((sum, p) => addMoney(sum, p.share), 0)
+              // Liquidado: se muestra la parte guardada del usuario (puede llevar un centavo de más).
+              const myShare = expense.participants.find(p => p.userId === user.id)?.share ?? 0
               const isSettled = pendingAmount === 0
               return (
                 <div key={expense.id} className="flex items-center gap-3 p-3 bg-border-light rounded-xl">
@@ -48,7 +51,7 @@ export function Dashboard() {
                     </span>
                   </div>
                   <div className={`font-mono text-sm font-semibold ${isSettled ? 'text-green' : 'text-amber'}`}>
-                    {formatCurrency(isSettled ? calculateSplit(expense.totalAmount, expense.participants.length) : pendingAmount)}
+                    {formatCurrency(isSettled ? myShare : pendingAmount)}
                   </div>
                 </div>
               )

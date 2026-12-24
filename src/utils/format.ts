@@ -1,4 +1,5 @@
 import type { Expense, ExpenseCategory, Budget } from '../types'
+import { addMoney, daysAgo, parseDateKey } from './money'
 
 export type BudgetStatus = 'safe' | 'warning' | 'danger'
 
@@ -53,13 +54,11 @@ export function formatCurrency(amount: number): string {
 }
 
 export function formatShortDate(dateStr: string): string {
-  return new Date(dateStr).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })
+  return parseDateKey(dateStr).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })
 }
 
 export function formatDate(dateStr: string): string {
-  const date = new Date(dateStr)
-  const now = new Date()
-  const diff = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24))
+  const diff = daysAgo(dateStr)
 
   if (diff === 0) return 'Hoy'
   if (diff === 1) return 'Ayer'
@@ -75,11 +74,6 @@ export function getGreeting(): string {
   return 'Buenas noches'
 }
 
-/** Per-person amount owed when a shared total is split evenly. */
-export function calculateSplit(total: number, participants: number): number {
-  return Math.round((total / participants) * 100) / 100
-}
-
 /** Signed currency string, e.g. "-18,50 US$" for an expense. */
 export function formatSignedCurrency(amount: number, type: Expense['type']): string {
   return `${type === 'income' ? '+' : '-'}${formatCurrency(amount)}`
@@ -93,8 +87,8 @@ export function getAmountTextColor(type: Expense['type']): string {
 export function getTotals(expenses: Expense[]) {
   return expenses.reduce(
     (acc, e) => {
-      if (e.type === 'income') acc.income += e.amount
-      else acc.expense += e.amount
+      if (e.type === 'income') acc.income = addMoney(acc.income, e.amount)
+      else acc.expense = addMoney(acc.expense, e.amount)
       return acc
     },
     { income: 0, expense: 0 },
@@ -106,7 +100,7 @@ export function sumByCategory(expenses: Expense[]): Record<ExpenseCategory, numb
   return expenses
     .filter(e => e.type === 'expense')
     .reduce((acc, e) => {
-      acc[e.category] = (acc[e.category] || 0) + e.amount
+      acc[e.category] = addMoney(acc[e.category] || 0, e.amount)
       return acc
     }, {} as Record<ExpenseCategory, number>)
 }
